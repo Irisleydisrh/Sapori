@@ -1,0 +1,223 @@
+/* ================================================
+   SAPORI — Estilos Compartidos
+   Usado por: index.html (tienda) y admin.html
+   ================================================ */
+
+/* ── Fuentes ── */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+/* ── Reset base ── */
+html, body { height: 100%; margin: 0; }
+* { box-sizing: border-box; }
+
+/* ── Scrollbar personalizada ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f5f5f5; }
+::-webkit-scrollbar-thumb { background: #DC2626; border-radius: 3px; }
+
+/* ================================================
+   ANIMACIONES
+   ================================================ */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes slideRight {
+  from { opacity: 0; transform: translateX(-30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-10px); }
+}
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  10%       { transform: translate(-5%, -10%); }
+  30%       { transform: translate(3%, 2%); }
+  50%       { transform: translate(-8%, 5%); }
+  70%       { transform: translate(6%, -3%); }
+  90%       { transform: translate(-3%, 8%); }
+}
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0   rgba(239, 68, 68, 0.7); }
+  70%  { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);   }
+  100% { box-shadow: 0 0 0 0   rgba(239, 68, 68, 0);    }
+}
+
+/* ── Clases de animación ── */
+.animate-fadeInUp  { animation: fadeInUp  0.8s ease forwards; }
+.animate-fadeIn    { animation: fadeIn    0.6s ease forwards; }
+.animate-scaleIn   { animation: scaleIn   0.5s ease forwards; }
+.animate-slideRight{ animation: slideRight 0.6s ease forwards; }
+.animate-float     { animation: float     3s ease-in-out infinite; }
+
+/* ── Delays ── */
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }
+.delay-600 { animation-delay: 0.6s; }
+
+/* ── Stagger (hijos animados en secuencia) ── */
+.stagger > * { opacity: 0; animation: fadeInUp 0.6s ease forwards; }
+.stagger > *:nth-child(1) { animation-delay: 0.1s; }
+.stagger > *:nth-child(2) { animation-delay: 0.2s; }
+.stagger > *:nth-child(3) { animation-delay: 0.3s; }
+.stagger > *:nth-child(4) { animation-delay: 0.4s; }
+.stagger > *:nth-child(5) { animation-delay: 0.5s; }
+.stagger > *:nth-child(6) { animation-delay: 0.6s; }
+
+/* ── Scroll reveal ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ================================================
+   COMPONENTES COMUNES
+   ================================================ */
+
+/* ── Overlay de grano (textura) ── */
+.grain-overlay::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  animation: grain 8s steps(10) infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── Botón con efecto glow ── */
+.glow-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+.glow-btn::before {
+  content: '';
+  position: absolute;
+  top: -2px; left: -2px; right: -2px; bottom: -2px;
+  background: linear-gradient(45deg, #DC2626, #EF4444, #DC2626);
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.glow-btn:hover::before { opacity: 1; }
+.glow-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(239, 68, 68, 0.4);
+}
+
+/* ── Tarjeta de plato ── */
+.dish-card {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+}
+.dish-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 60px rgba(239, 68, 68, 0.2);
+}
+
+/* ── Corazón de favorito ── */
+.fav-heart { transition: all 0.3s; }
+.fav-heart.liked { color: #ef4444; transform: scale(1.2); }
+
+/* ── Estrellas de rating ── */
+.star-btn { cursor: pointer; transition: transform 0.2s, color 0.2s; }
+.star-btn:hover { transform: scale(1.2); }
+.star-btn.active { color: #EF4444; }
+
+/* ── Punto pulsante (indicador activo) ── */
+.pulse-badge {
+  animation: pulse-ring 2s infinite;
+  width: 12px; height: 12px;
+  background: #EF4444;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+/* ── Días del calendario ── */
+.cal-day { transition: all 0.2s; }
+.cal-day:hover:not(.cal-disabled) { background: rgba(239, 68, 68, 0.2); }
+.cal-day.cal-selected { background: #EF4444; color: #fff; }
+.cal-day.cal-disabled { opacity: 0.3; cursor: not-allowed; }
+.cal-day.cal-today    { border: 2px solid #EF4444; }
+
+/* ── Skeleton loader ── */
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ── Toast de notificación ── */
+.toast      { animation: fadeInUp 0.4s ease; }
+.toast-exit { animation: fadeIn 0.3s ease reverse forwards; }
+
+/* ── Backdrop de modales ── */
+.modal-backdrop {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+}
+
+/* ── Input range (slider de precio) ── */
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: #e5e5e5;
+  border-radius: 2px;
+  outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  background: #EF4444;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* ── Tarjeta de recomendación (modal de plato) ── */
+.recommendation-card {
+  background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(239,68,68,0.05));
+  border: 1px solid rgba(239,68,68,0.2);
+  border-radius: 16px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  opacity: 0;
+  animation: slideRight 0.6s ease forwards;
+}
+.recommendation-card:hover {
+  transform: translateX(8px);
+  border-color: #EF4444;
+  box-shadow: 0 12px 40px rgba(239,68,68,0.2);
+}
+
+/* ── Print: solo muestra el área de impresión ── */
+@media print {
+  body * { visibility: hidden; }
+  #printArea, #printArea * { visibility: visible; }
+  #printArea { position: absolute; left: 0; top: 0; }
+}

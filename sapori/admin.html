@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sapori Admin — Panel de Control</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { display: ['Playfair Display', 'serif'], body: ['Outfit', 'sans-serif'] } } }
+    }
+  </script>
+
+  <!-- Iconos y fuentes -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- SDKs del proyecto -->
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="css/shared.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body class="h-full bg-[#FDF8F0] text-gray-900 font-body transition-colors duration-300" data-theme="light">
+
+<!-- Toast de notificaciones -->
+<div id="toastContainer" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2" role="alert" aria-live="polite"></div>
+
+<!-- ============================================================
+     LAYOUT: sidebar + contenido principal
+     ============================================================ -->
+<div id="app" class="w-full h-full flex overflow-hidden">
+
+  <!-- ===========================================================
+       SIDEBAR
+       =========================================================== -->
+  <aside id="sidebar">
+
+    <!-- Cabecera: logo y selector de modo -->
+    <div class="p-6 border-b border-red-200">
+      <div class="flex items-center gap-3 mb-6">
+        <img src="assets/sapori_logo.jpg" alt="Sapori" class="w-10 h-10 rounded-lg object-cover">
+        <div>
+          <h1 class="font-display text-lg text-gray-900">Sapori</h1>
+          <p id="sidebarSubtitle" class="text-xs text-gray-500">Panel de Control</p>
+        </div>
+      </div>
+
+      <!-- Botones Admin / Tienda -->
+      <div class="flex gap-2 relative">
+        <button id="adminBtn" class="flex-1 py-2 px-3 rounded-lg bg-red-500 text-black text-xs font-semibold hover:bg-red-600 transition-colors border border-gray-300 flex items-center justify-center gap-1 relative">
+          <i data-lucide="settings" style="width:14px;height:14px"></i> Admin
+          <span id="adminBadge" class="absolute top-1 right-1 w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+        </button>
+        <a href="index.html" target="_blank"
+           class="flex-1 py-2 px-3 rounded-lg bg-white text-red-500 text-xs font-semibold hover:bg-red-500/20 transition-colors border border-gray-300 flex items-center justify-center gap-1">
+          <i data-lucide="store" style="width:14px;height:14px"></i> Ver Tienda
+        </a>
+      </div>
+    </div>
+
+    <!-- Navegación -->
+    <nav class="flex-1 p-4 space-y-2">
+      <button class="sidebar-nav active" data-view="products">
+        <i data-lucide="utensils" style="width:18px;height:18px" class="inline mr-3"></i> Productos
+      </button>
+      <button class="sidebar-nav" data-view="reservations">
+        <i data-lucide="calendar" style="width:18px;height:18px" class="inline mr-3"></i> Reservas
+      </button>
+      <button class="sidebar-nav" data-view="orders">
+        <i data-lucide="shopping-cart" style="width:18px;height:18px" class="inline mr-3"></i> Pedidos
+      </button>
+      <button class="sidebar-nav" data-view="analytics">
+        <i data-lucide="bar-chart-3" style="width:18px;height:18px" class="inline mr-3"></i> Analytics
+      </button>
+      <button class="sidebar-nav" data-view="settings">
+        <i data-lucide="settings" style="width:18px;height:18px" class="inline mr-3"></i> Configuración
+      </button>
+    </nav>
+
+    </aside>
+
+  <!-- ===========================================================
+       ÁREA DE CONTENIDO PRINCIPAL
+       =========================================================== -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Header superior -->
+    <header class="bg-white border-b border-red-200 px-8 py-4 flex items-center justify-between">
+      <div>
+        <h2 id="pageTitle"    class="font-display text-2xl text-gray-900">Gestión de Productos</h2>
+        <p  id="pageSubtitle" class="text-sm text-gray-500 mt-1">Administra todos los platos de tu menú</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="text-right">
+          <p class="text-sm text-gray-500">Usuario</p>
+          <p class="font-semibold text-gray-900">Admin</p>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center">
+          <span class="font-display text-xl text-white font-bold">A</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Vistas (una visible a la vez) -->
+    <div class="flex-1 overflow-y-auto bg-gray-50">
+
+      <!-- ─── VISTA: Productos ─── -->
+      <div id="productsView" class="p-8">
+
+        <!-- Controles superiores -->
+        <div class="flex items-center justify-between mb-6">
+          <input type="text" id="searchProducts" placeholder="Buscar productos..."
+                 class="w-full max-w-xs bg-white border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:border-[#D4A930] outline-none text-sm placeholder-white/40 transition-colors">
+          <button id="addProductBtn" class="ml-4 px-6 py-2.5 rounded-lg bg-red-500 text-black font-semibold text-sm flex items-center gap-2 hover:bg-red-600 transition-colors">
+            <i data-lucide="plus" style="width:18px;height:18px"></i> Agregar Producto
+          </button>
+        </div>
+
+        <!-- Tarjetas de stats -->
+        <div class="grid grid-cols-5 gap-4 mb-8">
+          <div class="bg-white border border-gray-200 rounded-xl p-4">
+            <p class="text-gray-500 text-sm mb-1">Total Productos</p>
+            <p id="totalProducts" class="font-display text-3xl text-red-500">0</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-xl p-4">
+            <p class="text-gray-500 text-sm mb-1">Ingresos Estimados</p>
+            <p id="totalRevenue" class="font-display text-3xl text-red-500">$0</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-xl p-4">
+            <p class="text-gray-500 text-sm mb-1">Plato Más Popular</p>
+            <p id="topDish" class="font-display text-xl text-red-500">—</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-xl p-4">
+            <p class="text-gray-500 text-sm mb-1">Categorías</p>
+            <p id="totalCategories" class="font-display text-3xl text-red-500">6</p>
+          </div>
+          <div class="bg-orange-50 border border-orange-200 rounded-xl p-4">
+            <p class="text-orange-600 text-sm mb-1">Stock Bajo ⚠️</p>
+            <p id="lowStockCount" class="font-display text-3xl text-orange-600">0</p>
+          </div>
+        </div>
+
+        <!-- Tabla de productos -->
+        <div class="bg-white bg-white border border-gray-200 border-gray-200 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-gray-200 bg-gray-50">
+                  <th class="px-4 py-3 text-left text-gray-500 font-semibold">Foto</th>
+                  <th class="px-4 py-3 text-left text-gray-500 font-semibold">Producto</th>
+                  <th class="px-4 py-3 text-left text-gray-500 font-semibold">Categoría</th>
+                  <th class="px-4 py-3 text-left text-gray-500 font-semibold">Precio</th>
+                  <th class="px-4 py-3 text-left text-gray-500 font-semibold">Stock</th>
+                  <th class="px-4 py-3 text-left text-gray-500 font-semibold">Estado</th>
+                  <th class="px-4 py-3 text-left text-gray-500 font-semibold">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="productsTable">
+                <tr>
+                  <td colspan="7" class="px-6 py-8 text-center text-gray-400">Cargando productos...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── VISTA: Reservas ─── -->
+      <div id="reservationsView" class="p-8 hidden">
+        <!-- Stats -->
+        <div class="grid grid-cols-4 gap-4 mb-8">
+          <div class="bg-white bg-white border border-gray-200 border-gray-200 rounded-xl p-4">
+            <p class="text-gray-500 text-gray-500 text-sm mb-1">Total Reservas</p>
+            <p id="totalReservations" class="font-display text-3xl text-red-500">0</p>
+          </div>
+          <div class="bg-white bg-white border border-gray-200 border-gray-200 rounded-xl p-4">
+            <p class="text-gray-500 text-gray-500 text-sm mb-1">Confirmadas</p>
+            <p id="confirmedReservations" class="font-display text-3xl text-green-500">0</p>
+          </div>
+          <div class="bg-white bg-white border border-gray-200 border-gray-200 rounded-xl p-4">
+            <p class="text-gray-500 text-gray-500 text-sm mb-1">Pendientes</p>
+            <p id="pendingReservations" class="font-display text-3xl text-yellow-500">0</p>
+          </div>
+          <div class="bg-white bg-white border border-gray-200 border-gray-200 rounded-xl p-4">
+            <p class="text-gray-500 text-gray-500 text-sm mb-1">Clientes Únicos</p>
+            <p id="totalClients" class="font-display text-3xl text-red-500">0</p>
+          </div>
+        </div>
+
+        <!-- Tabla de reservas -->
+        <div class="bg-white bg-white border border-gray-200 border-gray-200 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-gray-200 border-gray-200 bg-gray-50 bg-gray-50">
+                  <th class="px-6 py-3 text-left text-gray-500 text-gray-500 font-semibold">Cliente</th>
+                  <th class="px-6 py-3 text-left text-gray-500 text-gray-500 font-semibold">Fecha</th>
+                  <th class="px-6 py-3 text-left text-gray-500 text-gray-500 font-semibold">Hora</th>
+                  <th class="px-6 py-3 text-left text-gray-500 text-gray-500 font-semibold">Personas</th>
+                  <th class="px-6 py-3 text-left text-gray-500 text-gray-500 font-semibold">Estado</th>
+                  <th class="px-6 py-3 text-left text-gray-500 text-gray-500 font-semibold">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="reservationsTable">
+                <tr><td colspan="6" class="px-6 py-8 text-center text-gray-400">Sin reservas aún</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── VISTA: Pedidos ─── -->
+      <div id="ordersView" class="p-8 hidden">
+        <div class="mb-6">
+          <h2 class="font-display text-2xl text-gray-900">Historial de Pedidos</h2>
+          <p class="text-sm text-gray-500">Todos los pedidos de los clientes</p>
+        </div>
+        
+        <!-- Stats -->
+        <div class="grid grid-cols-4 gap-4 mb-8">
+          <div class="bg-white border border-gray-200 rounded-xl p-4">
+            <p class="text-gray-500 text-sm mb-1">Total Pedidos</p>
+            <p id="totalOrders" class="font-display text-3xl text-red-500">0</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-xl p-4">
+            <p class="text-gray-500 text-sm mb-1">Pendientes</p>
+            <p id="pendingOrders" class="font-display text-3xl text-yellow-500">0</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-xl p-4">
+            <p class="text-gray-500 text-sm mb-1">Completados</p>
+            <p id="completedOrders" class="font-display text-3xl text-green-500">0</p>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-xl p-4">
+            <p class="text-gray-500 text-sm mb-1">Ingresos Totales</p>
+            <p id="totalRevenueOrders" class="font-display text-3xl text-red-500">$0</p>
+          </div>
+        </div>
+        
+        <!-- Tabla de pedidos -->
+        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-gray-200 bg-gray-50">
+                  <th class="px-4 py-3 text-left text-gray-500 font-semibold">Pedido ID</th>
+                  <th class="px-4 py-3 text-left text-gray-500 font-semibold">Cliente</th>
+                  <th class="px-4 py-3 text-left text-gray-500 font-semibold">Productos</th>
+                  <th class="px-4 py-3 text-left text-gray-500 font-semibold">Total</th>
+                  <th class="px-4 py-3 text-left text-gray-500 font-semibold">Estado</th>
+                  <th class="px-4 py-3 text-left text-gray-500 font-semibold">Fecha</th>
+                  <th class="px-4 py-3 text-left text-gray-500 font-semibold">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTable">
+                <tr>
+                  <td colspan="7" class="px-6 py-8 text-center text-gray-400">No hay pedidos aún</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── VISTA: Analytics ─── -->
+      <div id="analyticsView" class="p-8 hidden">
+        <div class="grid grid-cols-2 gap-8">
+          <div class="bg-white bg-white border border-gray-200 border-gray-200 rounded-xl p-6">
+            <h3 class="font-display text-xl text-gray-900 text-gray-900 mb-6">Productos Más Populares</h3>
+            <div id="topProductsList" class="space-y-3">
+              <p class="text-gray-400">Cargando datos...</p>
+            </div>
+          </div>
+          <div class="bg-white bg-white border border-gray-200 border-gray-200 rounded-xl p-6">
+            <h3 class="font-display text-xl text-gray-900 text-gray-900 mb-6">Ingresos por Categoría</h3>
+            <div id="categoryRevenue" class="space-y-3">
+              <p class="text-gray-400">Cargando datos...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── VISTA: Configuración ─── -->
+      <div id="settingsView" class="p-8 hidden">
+        <div class="max-w-2xl space-y-8">
+          
+          <!-- Configuración del Restaurante -->
+          <div>
+            <h3 class="font-display text-xl text-gray-900 mb-6">Configuración del Restaurante</h3>
+            <div class="bg-white border border-gray-200 rounded-xl p-6 space-y-6">
+              <div>
+                <label class="block text-sm text-gray-500 mb-2">Nombre del Restaurante</label>
+                <input type="text" id="settingName" placeholder="Sapori"
+                       class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-gray-900 focus:border-red-500 outline-none">
+              </div>
+              <div>
+                <label class="block text-sm text-gray-500 mb-2">Dirección</label>
+                <input type="text" id="settingAddress" placeholder="Calle 31 entre 6 y 8, Miramar"
+                       class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-gray-900 focus:border-red-500 outline-none">
+              </div>
+              <div>
+                <label class="block text-sm text-gray-500 mb-2">Teléfono</label>
+                <input type="tel" id="settingPhone" placeholder="+53 5 XXX XXXX"
+                       class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-gray-900 focus:border-red-500 outline-none">
+              </div>
+              <button id="saveSettingsBtn" class="w-full py-2.5 rounded-lg bg-red-500 text-black font-semibold text-sm hover:bg-red-600 transition-colors">
+                Guardar Cambios
+              </button>
+            </div>
+          </div>
+
+          <!-- Gestión de Categorías -->
+          <div>
+            <h3 class="font-display text-xl text-gray-900 mb-6">Gestión de Categorías</h3>
+            <div class="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
+              <div id="categoriesList" class="space-y-2">
+                <p class="text-gray-400 text-sm">Cargando categorías...</p>
+              </div>
+              <div class="flex gap-2 pt-2">
+                <input type="text" id="newCategoryName" placeholder="Nueva categoría (ej: Postres)"
+                       class="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-gray-900 focus:border-red-500 outline-none text-sm">
+                <button id="addCategoryBtn" class="px-4 py-2.5 rounded-lg bg-red-500 text-black font-semibold text-sm hover:bg-red-600 transition-colors flex items-center gap-2">
+                  <i data-lucide="plus" style="width:16px;height:16px"></i> Añadir
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /área de vistas -->
+  </div><!-- /contenido principal -->
+
+</div><!-- /#app -->
+
+<!-- ===========================================================
+     MODAL — Agregar / Editar Producto
+     =========================================================== -->
+<div id="productModal" class="fixed inset-0 z-[100] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white bg-white rounded-2xl w-full max-w-2xl border border-gray-200 border-gray-200 max-h-[90vh] overflow-y-auto">
+
+    <!-- Cabecera del modal -->
+    <div class="p-6 border-b border-gray-200 border-gray-200 flex items-center justify-between sticky top-0 bg-white bg-white">
+      <h3 id="modalTitle" class="font-display text-xl text-gray-900 text-gray-900">Agregar Producto</h3>
+      <button id="closeModal" class="text-gray-400 hover:text-gray-600 hover:text-red-500 transition-colors">
+        <i data-lucide="x" style="width:24px;height:24px"></i>
+      </button>
+    </div>
+
+    <!-- Formulario -->
+    <form id="productForm" class="p-6 space-y-5">
+
+      <!-- Foto del producto -->
+      <div>
+        <label class="block text-sm text-gray-500 mb-2">Foto del Producto</label>
+        <div class="flex items-center gap-4">
+          <div class="w-24 h-24 rounded-xl border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden bg-gray-50" id="photoPreviewContainer">
+            <img id="photoPreview" class="w-full h-full object-cover hidden">
+            <span id="photoPlaceholder" class="text-3xl">📷</span>
+          </div>
+          <div class="flex-1">
+            <input type="file" id="productPhoto" accept="image/*" class="hidden">
+            <button type="button" id="uploadPhotoBtn" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-600 text-sm hover:bg-gray-50 transition-colors">
+              Subir Foto
+            </button>
+            <p class="text-xs text-gray-400 mt-1">JPG, PNG o WebP. Máx 2MB</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm text-gray-500 mb-2">Nombre del Producto *</label>
+          <input type="text" id="productName" required placeholder="ej: Flan de Vainilla"
+                 class="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:border-red-500 focus:bg-white outline-none transition-all"
+                 pattern="[A-Za-zÀ-ÿ\s]+"
+                 title="Solo letras permitidas">
+        </div>
+        <div>
+          <label class="block text-sm text-gray-500 mb-2">Categoría *</label>
+          <select id="productCategory" required
+                  class="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:border-red-500 focus:bg-white outline-none transition-all">
+            <option value="">Seleccionar...</option>
+          </select>
+        </div>
+      </div>
+
+<div>
+          <label class="block text-sm text-gray-500 mb-2">Precio ($) *</label>
+          <input type="number" id="productPrice" required min="1" step="1" placeholder="ej: 150"
+                 class="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:border-red-500 focus:bg-white outline-none transition-all"
+                 onkeypress="return event.charCode >= 48"
+                 title="Solo números">
+      </div>
+      
+      <div>
+          <label class="block text-sm text-gray-500 mb-2">Stock (cantidad disponible) *</label>
+          <input type="number" id="productStock" required min="0" step="1" placeholder="ej: 10"
+                 class="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:border-red-500 focus:bg-white outline-none transition-all"
+                 onkeypress="return event.charCode >= 48">
+          <p class="text-xs text-gray-400 mt-1">Deja en 0 para indicar sin stock</p>
+      </div>
+
+      <div>
+        <label class="block text-sm text-gray-500 mb-2">Descripción *</label>
+        <textarea id="productDescription" required rows="3" placeholder="Describe tu producto..."
+                  class="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:border-red-500 focus:bg-white outline-none transition-all resize-none"></textarea>
+      </div>
+
+      <div class="flex gap-4 pt-4">
+        <button type="submit" id="submitProductBtn"
+                class="flex-1 py-3 rounded-lg bg-red-500 text-white font-semibold hover:bg-red-600 transition-colors hover-scale">
+          Guardar Producto
+        </button>
+        <button type="button" id="deleteProductBtn"
+                class="hidden px-6 py-3 rounded-lg bg-red-50 text-red-500 font-semibold text-sm hover:bg-red-100 transition-colors border border-red-200">
+          Eliminar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Scripts (orden: data → admin) -->
+<script src="js/data.js"></script>
+<script src="js/admin.js"></script>
+
+</body>
+</html>

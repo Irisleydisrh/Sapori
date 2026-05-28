@@ -1,0 +1,10 @@
+{
+  "name": "sapori-frontend",
+  "version": "1.0.0",
+  "description": "Sapori - Auténtica Cocina Italiana",
+  "scripts": {
+    "start": "npx serve . -p 3001"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

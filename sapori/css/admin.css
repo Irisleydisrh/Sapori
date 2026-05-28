@@ -1,0 +1,67 @@
+/* ================================================
+   SAPORI — Estilos del Panel Admin (admin.html)
+   ================================================ */
+
+/* ── Layout principal ── */
+#app {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ── Sidebar ── */
+#sidebar {
+  width: 256px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  background: linear-gradient(to bottom, #ffffff, #f9fafb);
+  border-right: 1px solid #e5e7eb;
+  transition: background 0.3s, border-color 0.3s;
+}
+
+/* ── Botones de navegación sidebar ── */
+.sidebar-nav {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s;
+  color: #374151;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.sidebar-nav:hover { background: #f3f4f6; }
+.sidebar-nav.active {
+  background: rgba(239,68,68,0.1);
+  color: #EF4444;
+}
+
+/* ── Tab active (dentro del admin) ── */
+.tab-btn {
+  transition: all 0.3s;
+  border-bottom: 2px solid transparent;
+}
+.tab-btn.active {
+  border-color: #EF4444;
+  color: #EF4444;
+}
+
+/* ── Scrollbar admin ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #ffffff; }
+::-webkit-scrollbar-thumb { background: #DC2626; border-radius: 3px; }
+
+/* ── Modo oscuro (clase dark en <html>) ── */
+.dark body              { background-color: #111827; color: #f9fafb; }
+.dark #sidebar          { background: linear-gradient(to bottom, #1f2937, #111827); border-color: #374151; }
+.dark .sidebar-nav      { color: #d1d5db; }
+.dark .sidebar-nav:hover{ background: #374151; }

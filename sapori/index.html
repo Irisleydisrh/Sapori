@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sapori — Dulcería & Brunch 🧁🛵</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpeg" href="assets/sapori_logo.jpg">
+  <link rel="apple-touch-icon" href="assets/sapori_logo.jpg">
+
+  <!-- Tailwind CSS - versión mínima sin JIT para producción local -->
+  <script src="https://cdn.tailwindcss.com?2.4.0"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { fontFamily: { display: ['Playfair Display', 'serif'], body: ['Outfit', 'sans-serif'] } } }
+    }
+  </script>
+
+  <!-- Iconos y fuentes (async para no bloquear) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="css/shared.css">
+  <link rel="stylesheet" href="css/store.css">
+  
+  <!-- Scripts críticos primero -->
+  <script src="js/data.js"></script>
+</head>
+
+<body class="bg-white text-gray-900 font-body overflow-auto">
+
+<!-- ============================================================
+     CONTENEDOR PRINCIPAL
+     ============================================================ -->
+<div id="app" class="w-full overflow-auto">
+
+  <!-- Toast de notificaciones -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2" role="alert" aria-live="polite"></div>
+
+  <!-- ===========================================================
+        NAVEGACIÓN
+        =========================================================== -->
+  <nav id="mainNav" class="nav-glass fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="#home" class="flex items-center gap-2 group" aria-label="Sapori Home">
+        <img src="assets/sapori_logo.jpg" alt="Sapori" class="w-10 h-10 rounded-full object-cover">
+        <span id="navBrand" class="font-display text-xl text-red-500 group-hover:text-gray-900 transition-colors">Sapori</span>
+      </a>
+
+      <!-- Links escritorio -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#home"         class="text-sm font-medium text-gray-600 hover:text-red-500 transition-colors">Inicio</a>
+        <a href="#menu"         class="text-sm font-medium text-gray-600 hover:text-red-500 transition-colors">Menú</a>
+        <a href="#reservations" class="text-sm font-medium text-gray-600 hover:text-red-500 transition-colors">Reservas</a>
+        <a href="#about"        class="text-sm font-medium text-gray-600 hover:text-red-500 transition-colors">Nosotros</a>
+        <a href="#delivery" class="glow-btn px-4 py-2 rounded-full bg-red-500 text-white text-sm font-semibold">
+          <span class="flex items-center gap-1">
+            <i data-lucide="truck" style="width:16px;height:16px"></i> Pedir
+          </span>
+        </a>
+      </div>
+
+      <!-- Botón menú móvil -->
+      <button id="mobileMenuBtn" class="md:hidden p-2 text-red-500 hover-scale rounded-lg" aria-label="Abrir menú">
+        <i data-lucide="menu" style="width:24px;height:24px"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Menu Fullscreen -->
+    <div id="mobileMenu" class="mobile-menu hidden">
+      <button id="mobileMenuClose" class="absolute top-6 right-6 p-2 text-gray-500 hover:text-red-500">
+        <i data-lucide="x" style="width:28px;height:28px"></i>
+      </button>
+      <div class="flex flex-col">
+        <a href="#home"         class="hover:text-red-500 transition-colors">Inicio</a>
+        <a href="#menu"         class="hover:text-red-500 transition-colors">Menú</a>
+        <a href="#reservations" class="hover:text-red-500 transition-colors">Reservas</a>
+        <a href="#about"        class="hover:text-red-500 transition-colors">Nosotros</a>
+        <a href="#delivery"     class="text-red-500 font-semibold hover-scale">🛵 Pedir a Domicilio</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===========================================================
+        HERO
+        =========================================================== -->
+  <section id="home" class="relative hero-mesh grain-overlay min-h-[600px] flex items-center justify-center overflow-hidden" style="padding-top:80px">
+    <div class="relative z-10 text-center px-4 max-w-4xl mx-auto py-20">
+
+      <div class="animate-fadeIn">
+        <span class="inline-block px-4 py-1 rounded-full border border-red-400/40 text-red-500 text-xs font-medium tracking-widest uppercase mb-6">
+          Dulcería & Brunch | ABIERTO TODOS LOS DÍAS 8am-10pm
+        </span>
+      </div>
+
+      <h1 id="heroHeading" class="font-display text-5xl sm:text-7xl lg:text-8xl text-gray-900 leading-tight animate-fadeInUp">
+        Sabores que cuentan <em class="text-red-500">historias</em>
+      </h1>
+
+      <p id="heroSub" class="mt-6 text-lg sm:text-xl text-gray-500 font-light max-w-2xl mx-auto animate-fadeInUp delay-200" style="opacity:0">
+        🧁🛵 | Dulcería-Brunch 🩷❤️<br><span class="text-sm">con amor y con sabor</span>
+      </p>
+
+      <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 animate-fadeInUp delay-400" style="opacity:0">
+        <a href="#menu"         class="glow-btn px-8 py-3 rounded-full bg-red-500 text-white font-semibold text-lg">Ver Menú</a>
+        <a href="#reservations" class="px-8 py-3 rounded-full border border-red-400/40 text-red-500 font-medium hover:bg-red-500/10 transition-colors">Reservar Mesa</a>
+      </div>
+
+      <!-- Contadores animados -->
+      <div class="mt-16 grid grid-cols-3 gap-8 max-w-lg mx-auto animate-fadeInUp delay-600" style="opacity:0">
+        <div class="text-center">
+          <div class="counter text-3xl sm:text-4xl font-display font-bold text-red-500" data-target="2">0</div>
+          <div class="text-xs text-gray-400 mt-1 uppercase tracking-wider">Años</div>
+        </div>
+        <div class="text-center">
+          <div class="counter text-3xl sm:text-4xl font-display font-bold text-red-500" data-target="1500">0</div>
+          <div class="text-xs text-gray-400 mt-1 uppercase tracking-wider">Clientes</div>
+        </div>
+        <div class="text-center">
+          <div class="counter text-3xl sm:text-4xl font-display font-bold text-red-500" data-target="35">0</div>
+          <div class="text-xs text-gray-400 mt-1 uppercase tracking-wider">Dulces</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decoración del fondo -->
+    <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent z-10"></div>
+    <div class="absolute top-20 right-10 w-64 h-64 bg-red-500/8 rounded-full blur-3xl animate-float"></div>
+    <div class="absolute bottom-20 left-10 w-48 h-48 bg-red-500/6 rounded-full blur-3xl animate-float delay-300"></div>
+  </section>
+
+  <!-- ===========================================================
+        GALERÍA
+        =========================================================== -->
+  <section class="py-16 px-4 bg-gray-50 relative">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12 reveal">
+        <span class="text-red-500 text-sm uppercase tracking-widest font-medium">Galería</span>
+        <h2 class="font-display text-3xl sm:text-4xl mt-2 text-gray-900">Nuestra Esencia</h2>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 reveal">
+        <!-- Imagen grande -->
+        <div class="gallery-item col-span-2 row-span-2 rounded-2xl overflow-hidden relative group cursor-pointer" data-gallery="0">
+          <div class="w-full h-full min-h-[280px] bg-gradient-to-br from-red-50 via-red-50/50 to-gray-50 flex items-center justify-center">
+            <div class="text-center"><div class="text-6xl mb-3">🍝</div><span class="text-red-400/60 text-sm">Pasta Fresca</span></div>
+          </div>
+          <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center">
+            <i data-lucide="maximize-2" style="width:32px;height:32px" class="text-white"></i>
+          </div>
+        </div>
+        <!-- Imágenes pequeñas -->
+        <div class="gallery-item rounded-2xl overflow-hidden relative group cursor-pointer" data-gallery="1">
+          <div class="w-full h-full min-h-[130px] bg-gradient-to-br from-red-50 to-red-100 flex items-center justify-center"><div class="text-4xl">🍕</div></div>
+          <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center"><i data-lucide="maximize-2" style="width:24px;height:24px" class="text-white"></i></div>
+        </div>
+        <div class="gallery-item rounded-2xl overflow-hidden relative group cursor-pointer" data-gallery="2">
+          <div class="w-full h-full min-h-[130px] bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center"><div class="text-4xl">🥗</div></div>
+          <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center"><i data-lucide="maximize-2" style="width:24px;height:24px" class="text-white"></i></div>
+        </div>
+        <div class="gallery-item rounded-2xl overflow-hidden relative group cursor-pointer" data-gallery="3">
+          <div class="w-full h-full min-h-[130px] bg-gradient-to-br from-yellow-50 to-yellow-100 flex items-center justify-center"><div class="text-4xl">🍷</div></div>
+          <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center"><i data-lucide="maximize-2" style="width:24px;height:24px" class="text-white"></i></div>
+        </div>
+        <div class="gallery-item rounded-2xl overflow-hidden relative group cursor-pointer" data-gallery="4">
+          <div class="w-full h-full min-h-[130px] bg-gradient-to-br from-purple-50 to-purple-100 flex items-center justify-center"><div class="text-4xl">🍰</div></div>
+          <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center"><i data-lucide="maximize-2" style="width:24px;height:24px" class="text-white"></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+        MENÚ
+        =========================================================== -->
+  <section id="menu" class="py-20 px-4 bg-white relative grain-overlay" style="scroll-margin-top: 80px">
+    <div class="relative z-10 max-w-7xl mx-auto">
+
+      <div class="text-center mb-12 reveal">
+        <span class="text-red-500 text-sm uppercase tracking-widest font-medium">Nuestro Menú</span>
+        <h2 class="font-display text-3xl sm:text-5xl mt-2 text-gray-900">Nuestras Delicias</h2>
+      </div>
+
+      <!-- Filtros de categoría -->
+      <div class="flex flex-wrap items-center justify-center gap-3 mb-6 reveal">
+        <button class="menu-filter active px-4 py-2 rounded-full text-sm font-medium bg-red-500 text-white transition-all" data-cat="all">Todos</button>
+        <button class="menu-filter px-4 py-2 rounded-full text-sm font-medium border border-gray-300 text-gray-600 hover:border-red-500 hover:text-red-500 transition-all" data-cat="postres">Postres</button>
+        <button class="menu-filter px-4 py-2 rounded-full text-sm font-medium border border-gray-300 text-gray-600 hover:border-red-500 hover:text-red-500 transition-all" data-cat="panaderia">Panadería</button>
+        <button class="menu-filter px-4 py-2 rounded-full text-sm font-medium border border-gray-300 text-gray-600 hover:border-red-500 hover:text-red-500 transition-all" data-cat="salados">Salados</button>
+        <button class="menu-filter px-4 py-2 rounded-full text-sm font-medium border border-gray-300 text-gray-600 hover:border-red-500 hover:text-red-500 transition-all" data-cat="bebidas">Bebidas</button>
+        <button class="menu-filter px-4 py-2 rounded-full text-sm font-medium border border-gray-300 text-gray-600 hover:border-red-500 hover:text-red-500 transition-all" data-cat="brunch">Brunch</button>
+      </div>
+
+      <!-- Ordenamiento y precio -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8 reveal">
+        <div class="flex items-center gap-3">
+          <label for="sortSelect" class="text-sm text-gray-500">Ordenar:</label>
+          <select id="sortSelect" class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-900 focus:border-red-500 outline-none">
+            <option value="default">Destacados</option>
+            <option value="price-asc">Precio ↑</option>
+            <option value="price-desc">Precio ↓</option>
+            <option value="popular">Popularidad</option>
+            <option value="calories">Calorías</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-3">
+          <label for="priceRange" class="text-sm text-gray-500">Precio máx:</label>
+          <input type="range" id="priceRange" min="50" max="500" value="500" class="w-32">
+          <span id="priceVal" class="text-sm text-red-500 font-medium">$500</span>
+        </div>
+      </div>
+
+      <!-- Grid de platos (poblado por JS) -->
+      <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <div id="menuEmpty" class="hidden text-center py-12 text-gray-400">
+        <div class="text-5xl mb-4">🍽️</div>
+        <p class="font-display text-xl">No se encontraron platos</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+        TESTIMONIOS
+        =========================================================== -->
+  <section class="py-20 px-4 bg-gray-50">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12 reveal">
+        <span class="text-red-500 text-sm uppercase tracking-widest font-medium">Reseñas</span>
+        <h2 class="font-display text-3xl sm:text-4xl mt-2 text-gray-900">Lo que dicen nuestros clientes</h2>
+      </div>
+
+      <div id="testimonialSlider" class="relative overflow-hidden reveal">
+        <div id="testimonialTrack" class="flex transition-transform duration-500 ease-out"></div>
+        <div class="flex justify-center gap-4 mt-8">
+          <button id="prevTest" class="w-10 h-10 rounded-full border border-red-400/30 flex items-center justify-center text-red-500 hover:bg-red-500/10 transition-colors" aria-label="Anterior">
+            <i data-lucide="chevron-left" style="width:20px;height:20px"></i>
+          </button>
+          <div id="testDots" class="flex items-center gap-2"></div>
+          <button id="nextTest" class="w-10 h-10 rounded-full border border-red-400/30 flex items-center justify-center text-red-500 hover:bg-red-500/10 transition-colors" aria-label="Siguiente">
+            <i data-lucide="chevron-right" style="width:20px;height:20px"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+        RESERVAS
+        =========================================================== -->
+  <section id="reservations" class="py-20 px-4 bg-white relative grain-overlay" style="scroll-margin-top: 80px">
+    <div class="relative z-10 max-w-6xl mx-auto">
+
+      <div class="text-center mb-12 reveal">
+        <span class="text-red-500 text-sm uppercase tracking-widest font-medium">Reservaciones</span>
+        <h2 class="font-display text-3xl sm:text-5xl mt-2 text-gray-900">Reserva tu Mesa</h2>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-10 reveal">
+
+        <!-- Calendario -->
+        <div class="bg-white rounded-2xl p-8 border border-gray-200 shadow-sm">
+          <div class="flex items-center justify-between mb-8">
+            <button id="calPrev" class="p-2 rounded-full hover:bg-red-50 text-red-500 hover-scale btn-press transition-all" aria-label="Mes anterior">
+              <i data-lucide="chevron-left" style="width:24px;height:24px"></i>
+            </button>
+            <h3 id="calTitle" class="font-display text-xl text-gray-900"></h3>
+            <button id="calNext" class="p-2 rounded-full hover:bg-red-50 text-red-500 hover-scale btn-press transition-all" aria-label="Mes siguiente">
+              <i data-lucide="chevron-right" style="width:24px;height:24px"></i>
+            </button>
+          </div>
+          <!-- Cabecera días -->
+          <div class="grid grid-cols-7 gap-2 text-center mb-3">
+            <span class="text-xs text-gray-400 font-medium py-2">Lu</span>
+            <span class="text-xs text-gray-400 font-medium py-2">Ma</span>
+            <span class="text-xs text-gray-400 font-medium py-2">Mi</span>
+            <span class="text-xs text-gray-400 font-medium py-2">Ju</span>
+            <span class="text-xs text-gray-400 font-medium py-2">Vi</span>
+            <span class="text-xs text-gray-400 font-medium py-2">Sá</span>
+            <span class="text-xs text-gray-400 font-medium py-2">Do</span>
+          </div>
+          <!-- Celdas del calendario (poblado por JS) -->
+          <div id="calGrid" class="grid grid-cols-7 gap-2 mb-6"></div>
+          <!-- Horarios (se muestra al seleccionar fecha) -->
+          <div id="timeSlots" class="mt-6 hidden">
+            <h4 class="text-sm font-medium text-gray-600 mb-4">Horarios disponibles:</h4>
+            <div id="timeSlotsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- Formulario -->
+        <div class="bg-white rounded-2xl p-8 border border-gray-200 shadow-sm">
+          <h3 class="font-display text-xl text-gray-900 mb-6">Datos de la Reserva</h3>
+          <form id="reservationForm" class="space-y-6">
+            <div>
+              <label for="resName" class="block text-sm font-medium text-gray-700 mb-2">Nombre completo</label>
+              <input type="text" id="resName" required placeholder="Tu nombre"
+                     class="w-full bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 text-gray-900 focus:border-red-500 focus:bg-white outline-none transition-all">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label for="resEmail" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                <input type="email" id="resEmail" required placeholder="correo@email.com"
+                       class="w-full bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 text-gray-900 focus:border-red-500 focus:bg-white outline-none transition-all">
+              </div>
+              <div>
+                <label for="resPhone" class="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
+                <input type="tel" id="resPhone" required placeholder="+53 5 XXX XXXX"
+                       class="w-full bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 text-gray-900 focus:border-red-500 focus:bg-white outline-none transition-all">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label for="resDate" class="block text-sm font-medium text-gray-700 mb-2">Fecha</label>
+                <input type="text" id="resDate" readonly placeholder="Selecciona en el calendario"
+                       class="w-full bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 text-red-500 font-medium outline-none cursor-not-allowed">
+              </div>
+              <div>
+                <label for="resTime" class="block text-sm font-medium text-gray-700 mb-2">Hora</label>
+                <input type="text" id="resTime" readonly placeholder="Selecciona horario"
+                       class="w-full bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 text-red-500 font-medium outline-none cursor-not-allowed">
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-3">Número de personas</label>
+              <div class="flex items-center gap-6">
+                <button type="button" id="guestMinus" class="w-14 h-14 rounded-full border-2 border-gray-200 flex items-center justify-center text-red-500 hover:bg-red-50 hover:border-red-300 btn-press transition-all">
+                  <i data-lucide="minus" style="width:20px;height:20px"></i>
+                </button>
+                <span id="guestCount" class="text-4xl font-display text-red-500 w-12 text-center">2</span>
+                <button type="button" id="guestPlus" class="w-14 h-14 rounded-full border-2 border-gray-200 flex items-center justify-center text-red-500 hover:bg-red-50 hover:border-red-300 btn-press transition-all">
+                  <i data-lucide="plus" style="width:20px;height:20px"></i>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label for="resMessage" class="block text-sm font-medium text-gray-700 mb-2">Notas especiales</label>
+              <textarea id="resMessage" rows="3" placeholder="Alergias, celebraciones, preferencias, etc."
+                        class="w-full bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 text-gray-900 focus:border-red-500 focus:bg-white outline-none transition-all resize-none"></textarea>
+            </div>
+            <button type="submit" id="resSubmitBtn" class="glow-btn w-full py-4 rounded-xl bg-red-500 text-white font-semibold text-lg flex items-center justify-center gap-3 hover-scale">
+              <i data-lucide="calendar-check" style="width:20px;height:20px"></i>
+              <span>Confirmar Reserva</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+        DELIVERY
+        =========================================================== -->
+  <section id="delivery" class="py-20 px-4 bg-white" style="scroll-margin-top: 80px">
+    <div class="max-w-5xl mx-auto text-center reveal">
+      <span class="text-red-500 text-sm uppercase tracking-widest font-medium">Delivery</span>
+      <h2 class="font-display text-3xl sm:text-5xl mt-2 mb-4 text-gray-900">Pide a Domicilio</h2>
+      <p class="text-gray-500 max-w-xl mx-auto mb-10">Tus dulces favoritos directamente a tu puerta. Entrega en 20-40 minutos.</p>
+
+      <!-- Pasos -->
+      <div class="grid sm:grid-cols-3 gap-8 mb-12">
+        <div class="bg-gray-50 rounded-2xl p-8 border border-gray-100 hover:border-red-200 hover-shadow transition-all">
+          <div class="w-16 h-16 rounded-2xl bg-red-50 flex items-center justify-center mx-auto mb-4"><span class="text-4xl">📱</span></div>
+          <h3 class="font-display text-lg text-gray-900 mb-2">1. Elige tus platos</h3>
+          <p class="text-sm text-gray-500">Navega nuestro menú y selecciona tus favoritos</p>
+        </div>
+        <div class="bg-gray-50 rounded-2xl p-8 border border-gray-100 hover:border-red-200 hover-shadow transition-all">
+          <div class="w-16 h-16 rounded-2xl bg-red-50 flex items-center justify-center mx-auto mb-4"><span class="text-4xl">👨‍🍳</span></div>
+          <h3 class="font-display text-lg text-gray-900 mb-2">2. Preparamos fresco</h3>
+          <p class="text-sm text-gray-500">Cada plato se prepara con ingredientes frescos</p>
+        </div>
+        <div class="bg-gray-50 rounded-2xl p-8 border border-gray-100 hover:border-red-200 hover-shadow transition-all">
+          <div class="w-16 h-16 rounded-2xl bg-red-50 flex items-center justify-center mx-auto mb-4"><span class="text-4xl">🛵</span></div>
+          <h3 class="font-display text-lg text-gray-900 mb-2">3. Entrega rápida</h3>
+          <p class="text-sm text-gray-500">En tu puerta en 30–45 minutos</p>
+        </div>
+      </div>
+
+      <!-- Carrito -->
+<div id="deliveryCart" class="bg-white rounded-2xl p-6 border border-gray-200 text-left shadow-sm">
+          <p class="text-gray-400 text-sm text-center py-4">Tu carrito está vacío. Agrega platos desde el menú.</p>
+          <div id="cartFooter" class="hidden border-t border-gray-200 pt-4">
+              <span class="text-gray-600">Total:</span>
+            <span id="cartTotal" class="text-2xl font-display text-red-500 font-bold">$0</span>
+          </div>
+          <button id="checkoutBtn" class="glow-btn w-full py-3 rounded-xl bg-red-500 text-white font-semibold flex items-center justify-center gap-2">
+            <i data-lucide="truck" style="width:20px;height:20px"></i>
+            Pedir a Domicilio — Demo
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+        NOSOTROS
+        =========================================================== -->
+  <section id="about" class="py-20 px-4 bg-white relative grain-overlay" style="scroll-margin-top: 80px">
+    <div class="relative z-10 max-w-5xl mx-auto">
+
+      <div class="text-center mb-16 reveal">
+        <span class="text-red-500 text-sm uppercase tracking-widest font-medium">Nuestra Historia</span>
+        <h2 class="font-display text-3xl sm:text-5xl mt-2 text-gray-900">Nosotros</h2>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-12 items-center reveal">
+        <div>
+          <p id="aboutText" class="text-black/60 leading-relaxed mb-6">
+            Desde 2024, Sapori trae los mejores sabores a tu mesa. Con amor y con sabor, cada receta ha sido transmitida por generaciones, combinando tradición con ingredientes locales frescos.
+          </p>
+          <p class="text-gray-600 leading-relaxed">
+            Nuestro compromiso es ofrecer una experiencia gastronómica inolvidable, ya sea en nuestro acogedor restaurante o directamente en tu hogar con nuestro servicio de delivery.
+          </p>
+        </div>
+
+        <!-- Timeline -->
+        <div class="space-y-6">
+          <div class="flex gap-4 items-start animate-slideRight">
+            <div class="flex flex-col items-center"><div class="timeline-dot"></div><div class="w-0.5 h-12 bg-red-500/20"></div></div>
+<div><span class="text-red-500 font-display text-lg">2024</span><p class="text-sm text-gray-500">Apertura de Sapori Dulcería & Brunch</p></div>
+          <div class="flex gap-4 items-start animate-slideRight delay-200">
+            <div class="flex flex-col items-center"><div class="timeline-dot"></div><div class="w-0.5 h-12 bg-red-500/20"></div></div>
+            <div><span class="text-red-500 font-display text-lg">2024</span><p class="text-sm text-gray-500">Lanzamiento del servicio a domicilio</p></div>
+          <div class="flex gap-4 items-start animate-slideRight delay-400">
+            <div class="flex flex-col items-center"><div class="timeline-dot"></div><div class="w-0.5 h-12 bg-red-500/20"></div></div>
+            <div><span class="text-red-500 font-display text-lg">2025</span><p class="text-sm text-gray-500">Reconocidos como los mejores pasteles de La Habana</p></div>
+          <div class="flex gap-4 items-start animate-slideRight delay-600">
+            <div class="flex flex-col items-center"><div class="timeline-dot"></div></div>
+            <div><span class="text-red-500 font-display text-lg">2026</span><p class="text-sm text-gray-500">+1,500 clientes felices y creciendo</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contacto info -->
+      <div class="mt-16 grid sm:grid-cols-3 gap-6 reveal">
+        <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200 text-center shadow-sm">
+          <i data-lucide="map-pin" style="width:28px;height:28px" class="text-red-500 mx-auto mb-3"></i>
+          <h4 class="font-display text-gray-900 mb-1">Dirección</h4>
+          <p id="addressInfo" class="text-sm text-gray-500">Calle 31 entre 6 y 8. Miramar. Playa, La Habana</p>
+        </div>
+        <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200 text-center shadow-sm">
+          <i data-lucide="phone" style="width:28px;height:28px" class="text-red-500 mx-auto mb-3"></i>
+          <h4 class="font-display text-gray-900 mb-1">Teléfono</h4>
+          <p id="phoneInfo" class="text-sm text-gray-500">+53 7201 2345</p>
+        </div>
+        <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200 text-center shadow-sm">
+          <i data-lucide="clock" style="width:28px;height:28px" class="text-red-500 mx-auto mb-3"></i>
+          <h4 class="font-display text-gray-900 mb-1">Horario</h4>
+          <p class="text-sm text-gray-500">Lun-Dom: 8:00 – 22:00</p>
+        </div>
+      </div>
+
+      <!-- Formulario de contacto -->
+      <div class="mt-12 max-w-xl mx-auto reveal">
+        <h3 class="font-display text-2xl text-center text-gray-900 mb-6">Contáctanos</h3>
+        <form id="contactForm" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="contactName" class="block text-sm font-medium text-gray-700 mb-2">Nombre</label>
+              <input type="text" id="contactName" required placeholder="Tu nombre"
+                     class="w-full bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 text-gray-900 focus:border-red-500 focus:bg-white outline-none transition-all">
+            </div>
+            <div>
+              <label for="contactEmail" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+              <input type="email" id="contactEmail" required placeholder="tu@email.com"
+                     class="w-full bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 text-gray-900 focus:border-red-500 focus:bg-white outline-none transition-all">
+            </div>
+          </div>
+          <div>
+            <label for="contactMsg" class="block text-sm font-medium text-gray-700 mb-2">Mensaje</label>
+            <textarea id="contactMsg" rows="4" required placeholder="¿En qué podemos ayudarte?"
+                      class="w-full bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 text-gray-900 focus:border-red-500 focus:bg-white outline-none transition-all resize-none"></textarea>
+          </div>
+          <button type="submit" id="contactSubmitBtn" class="glow-btn w-full py-4 rounded-xl bg-red-500 text-white font-semibold text-lg flex items-center justify-center gap-3 hover-scale">
+            <i data-lucide="send" style="width:20px;height:20px"></i> Enviar Mensaje
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+        FOOTER
+        =========================================================== -->
+  <footer class="bg-gray-900 border-t border-red-500/20 py-10 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <img src="assets/sapori_logo.jpg" alt="Sapori" class="w-8 h-8 rounded-full object-cover">
+        <span id="footerBrand" class="font-display text-lg text-red-400">Sapori</span>
+      </div>
+      <p class="text-sm text-white/30">© 2024 Sapori Dulcería & Brunch. Todos los derechos reservados.</p>
+      <div class="flex gap-4">
+        <span class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/40 hover:text-red-400 cursor-pointer transition-colors"><i data-lucide="instagram" style="width:16px;height:16px"></i></span>
+        <span class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/40 hover:text-red-400 cursor-pointer transition-colors"><i data-lucide="facebook" style="width:16px;height:16px"></i></span>
+        <span class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/40 hover:text-red-400 cursor-pointer transition-colors"><i data-lucide="twitter" style="width:16px;height:16px"></i></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===========================================================
+        MODAL — Detalle de plato
+        =========================================================== -->
+  <div id="dishModal" class="fixed inset-0 z-[100] hidden">
+    <div class="modal-backdrop absolute inset-0" id="dishModalBackdrop"></div>
+    <div class="relative z-10 flex items-center justify-center min-h-full p-4">
+      <div id="dishModalContent" class="bg-white rounded-3xl max-w-lg w-full overflow-hidden border border-black/10 animate-scaleIn max-h-[90vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ===========================================================
+        LIGHTBOX — Galería
+        =========================================================== -->
+  <div id="lightbox" class="fixed inset-0 z-[100] hidden">
+    <div class="modal-backdrop absolute inset-0 cursor-pointer" id="lightboxBackdrop"></div>
+    <div class="relative z-10 flex items-center justify-center min-h-full p-8 animate-scaleIn text-center">
+      <div>
+        <div id="lightboxInner" class="text-9xl"></div>
+        <p id="lightboxCaption" class="text-black/60 mt-4 font-display text-lg"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===========================================================
+        BARRA FLOTANTE INFERIOR
+        =========================================================== -->
+  <div id="floatingFooter" class="floating-footer">
+    <div class="floating-footer-content">
+      <!-- Stats rápidas -->
+      <div class="quick-stat delay-100"><div class="stat-value">35</div><div class="stat-label">Dulces</div></div>
+      <div class="quick-stat delay-200"><div class="stat-value">★ 4.8</div><div class="stat-label">Calificación</div></div>
+      <div class="quick-stat delay-300"><div class="stat-value">20-40</div><div class="stat-label">Minutos</div></div>
+      <div style="flex: 0.5"></div>
+      <!-- Botones rápidos -->
+      <button id="quickRecommend" class="quick-view-btn" aria-label="Recomendación">💡 Recomendación</button>
+      <button id="quickCall"      class="quick-view-btn" aria-label="Llamar">📞 Llamar</button>
+      <button id="quickWA"        class="quick-view-btn" aria-label="WhatsApp">💬 WhatsApp</button>
+    </div>
+  </div>
+
+</div><!-- /#app -->
+
+<!-- Scripts (no críticos, al final) -->
+<script src="_sdk/element_sdk.js" defer></script>
+<script src="_sdk/data_sdk.js" defer></script>
+<script src="js/store.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js" defer onload="if(window.lucide)lucide.createIcons()"></script>
+
+</body>
+</html>
